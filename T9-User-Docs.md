@@ -1,6 +1,6 @@
-> ### T9 is a bot that lets you write your own functions.
+### T9 is a bot that lets you write your own functions.
 
-*Warning: Much of the specific information in this document, such as channel names, etc., can change based on the specific configuration of T9. Information here represents the example and default configs.*
+> *Warning: Much of the specific information in this document, such as channel names, etc., can change based on the specific configuration of T9. Information here represents the example and default configs.*
 
 T9 logs all output to the `#t9-console` channel so that you can see any errors your functions generate. Typically you will not need to be joined to the console channel unless you are debugging a problem with a function.
 
