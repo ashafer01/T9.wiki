@@ -51,7 +51,7 @@ You may also execute a primitive without placing it in a function definition by 
 | Primitive | Description                      |
 | --------- | -------------------------------- |
 | `<$echo>` | Respond with the `function data` |
-| `<$exec>` | Splits the function data into arguments (allowing for quoted strings) and execs them on a docker container. The first argument must be an executable installed on the container.<br>Many environment variables are made available, see below.<br>T9 will respond with the first line of stdout in IRC.<br>Any stderr output will be sent to a pastebin and linked in a log message (if configured)<br>The exit code will always be logged. |
+| `<$exec>` | <p>Splits the `function data` into arguments (allowing for quoted strings) and execs them on a docker container. The first argument must be an executable installed on the container.</p><p>Many environment variables are made available, see below.</p><p>T9 will respond with the first line of stdout in IRC.</p><p>Any stderr output will be sent to a pastebin and linked in a log message (if configured)</p><p>The exit code will always be logged. |
 
 ## `$exec` Environment Variables
 
@@ -74,10 +74,10 @@ The following environment variables are made available to `$exec` calls.
 | `T9_PROTO_COMMAND` | The IRC protocol command, in theory will always be `PRIVMSG`. |
 | `T9_PROTO_ARGS` | Space-delimited list of IRC protocol arguments. In theory this will always correspond to the triggering channel. |
 |  | *If a `user_db` is configured:* |
-| `T9_DB_DSN` | Complete DSN string to connect to the postgres DB |
-| `T9_DB_USER` | Username to use to connect to the postgres DB |
-| `T9_DB_HOST` | Hostname for the postgres DB |
-| `T9_DB_PORT` | Port for the postgres DB |
+| `T9_DB_DSN` | Complete postgres DSN string for `user_db` |
+| `T9_DB_USER` | User db username |
+| `T9_DB_HOST` | User db hostname |
+| `T9_DB_PORT` | User db port |
 
 ## Large Functions
 
@@ -133,7 +133,17 @@ For the record, "stack zero" is not directly made available. The existing `T9_FU
 
 ## Secrets
 
-TODO
+If you want to use an API key or another secret value or credential in your function, you can PM it to T9 and it will be passed into functions defined by you (regardless of who triggers the function), or when you use `$exec` as a command.
+
+All of your defined secrets will be passed into all functions that you have defined as environment variables. The variable name will match exactly the name you specify, no prefix or other alteration.
+
+| Command | Description |
+| --- | --- |
+| `$secret set <ENV_VAR> <value>` | <p>*Only available in private message*</p><p>Define or update a secret.</p> |
+| `$secret [delete/del/rm] <ENV_VAR>` | <p>*Only available in private message*</p><p>Delete a secret value. This cannot be undone.</p> |
+| `$secret [list/ls]` | <p>*Only available in private message*</p><p>List the environment variable names you have defined as secrets. |
+| `$ro <relative path>` | <p>*Only available in playground channels*</p><p>Make a file in the secure/ directory read-only. Only you will be able to make it read-write again. This helps ensure an attacker cannot hijack files referenced in functions that you define in order to gain access to your secrets.</p><p>Outputs the md5sum of the file after it is locked. You should compare this with the md5sum of your local copy to ensure the file was not tampered with before you locked it.</p><p>Note that you will not be able to write to the file by any means. The file will still be readable by anyone.</p> |
+| `$rw <relative path>` | <p>*Only available in playground channels*</p><p>Make a file writable again after using `$ro`.</p><p>This will release your control of the file. Anyone will have the ability to use `$ro` on it again.</p> |
 
 ## Other Commands
 
