@@ -152,5 +152,5 @@ All of your defined secrets will be passed into all functions that you have defi
 | `$help` | <p>*Available in all channels*</p><p>Output the configured help text, usually a docs link.</p> |
 | `$rm function name` | <p>*Available in all channels*</p><p>Delete the named function, must include original `!/$/?`</p> |
 | `$apt-get` | <p>*Only available in playground channels*</p><p>Run apt-get on the container. The -y flag is always passed.</p> |
-| `$inspect function name` | <p>*Only available in playground channels*</p><p>Log the definition of the named function, must include original `!/$/?`</p> |
+| `$inspect function name` | <p>*Only available in playground channels*</p><p>Output the definition of the named function, must include original `!/$/?`</p> |
 | `$restart` | <p>*Only available in playground channels*</p><p>Restart the docker container.</p> |
