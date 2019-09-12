@@ -257,6 +257,8 @@ All of your defined secrets will be passed into all functions that you have defi
 | --- | ---
 | `$help` | <p>*Available in all channels*</p><p>Output the configured help text, usually a docs link.</p> |
 | `$rm function name` | <p>*Available in all channels*</p><p>Delete the named function, must include original `!/$/?`</p> |
+| `$exec [-t timelimit] args...` | <p>*Only available in playground channels*</p><p>Exec without defining a function. If you have secrets defined they will be passed in, message info variables will be about the line containing your command, and `T9_INPUT` will be empty.</p><p>The run time limit for the exec may optionally be increased within configured bounds, for e.g. a 5 minute time limit, `$exec -t 5m ls /worlds-largest-direcrory`.</p> |
+| `$echo some string` | <p>*Only available in playground channels*</p><p>Echo the string back.</p> |
 | `$apt-get` | <p>*Only available in playground channels*</p><p>Run apt-get on the container. The -y flag is always passed.</p> |
 | `$inspect function name` | <p>*Only available in playground channels*</p><p>Output the definition of the named function, must include original `!/$/?`</p> |
 | `$restart` | <p>*Only available in playground channels*</p><p>Restart the docker container.</p> |
