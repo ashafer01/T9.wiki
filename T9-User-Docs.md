@@ -4,7 +4,7 @@
 
 T9 logs all output to the `#t9-console` channel so that you can see any errors your functions generate. Typically you will not need to be joined to the console channel unless you are debugging a problem with a function.
 
-`#t9-playground` allows the use of commands but does not receive all log traffic. In a few exceptional cases this means if you run a command, the error will only be in the console channel, and you may not get output in the playground channel. (Technically any channel starting with `#t9-` works as a playground channel, but everything will always be shown in the console channel too)
+`#t9-playground` allows the use of commands but does not receive all log traffic. In a few exceptional cases this means if you run a command, the error will only be in the console channel, and you may not get output in the playground channel.
 
 ## Invites
 
@@ -14,66 +14,172 @@ This can be restricted by configuration.
 
 ## Defining Functions
 
+All T9 function definitions consist of 3 key components: a "trigger" or "name", a "parent function", and "function data".
+
+The trigger is used to match against incoming lines in all IRC channels where T9 is joined. If the trigger matches, the parent function is ran. The function data is essentially a static parameter to the parent function, and the semantics of this parameter varies between parent functions.
+
+Only one definition may exist for a given trigger pattern. If multiple functions could be triggered for a line, the one with the longest trigger pattern string will match, and the others will be ignored.
+
 The definition of a new function follows the format:
 
 ```
-[T9: ][!/]function name[$?/] [is] <parent function> function data
+[T9:] {trigger pattern} [is] <{parent function}> {function data}
 ```
 
-In playground channels, addressing T9 with `T9:` is optional. In other channels it is required.
+* In playground channels, addressing T9 with `T9:` is optional. In other channels it is required.
+* The `is` before the parent function is completely non-functional and is included for legacy compatibility (it is thus impossible to end a trigger pattern with "is")
+* The `<` and `>` around the parent function are required.
+* The `{}` denote required fields to be replaced by the user, and the braces are not needed (however with square brackets removed, the pattern above could be valid as-is -- it is legal to have a trigger using `{}` and thus also a parent function; and it is conceivable that braces are a valid part of some function data).
+* All whitespace is optional, and whitespace is allowed within all fields.
+* Angle brackets are not permitted in the trigger pattern
 
-The `<` and `>` around the parent function are required, text in square brackets is optional.
+### Primitive Functions
 
-Only one of the characters in square brackets before and after the `function name` may be used. These affect how the function is triggered (see below for behavior). Slashes (`/`) at the start and end take precedence and may not be combined with others. `!` may optionally be combined with `$` or `?`. Combining slashes with others will likely lead to unexpected behavior.
-
-The `is` before the parent function is completely non-functional and is included for legacy compatibility.
-
-Functions always have exactly one definition.
-
-## Triggering Functions
-
-If the `!` is included at the start of the function name, then any configured `user_leaders` character will work to trigger the function. Besides this, it behaves like a function without modifiers (see below).
-
-If the `$` is included at the end of the function name, then only a line matching the entire function name exactly (without the `$`) will trigger the function.
-
-If a `?` is included, then only a line matching the entire function name including the `?` will trigger the function.
-
-Without any modifiers, the function will be triggered if a line matches the entire function name exactly, or if a line begins with the function name followed by a space.
-
-If the function name is surrounded by slashes (`/function name/`) then all of the text between the slashes is used as a regular expression on an incoming line. If the expression matches, the function is triggered. Match groups are made available to `$exec` functions, see below.
-
-## Primitive Built-In Functions
-
-T9 provides the following primitive built-in functions which can be used as parent functions, and must lie at the end of a stack.
-
-You may also execute a primitive without placing it in a function definition by simply treating the primitive as a normal IRC bot command with `$` as a leader character. This only works in channels starting with `#t9-`.
+T9 provides the following primitive built-in functions which can be used as parent functions, and must lie at the end of a stack. 
 
 | Primitive | Description                      |
 | --------- | -------------------------------- |
-| `<$echo>` | Respond with the `function data` |
-| `<$exec>` | <p>Splits the `function data` into arguments (allowing for quoted strings) and execs them on a docker container. The first argument must be an executable installed on the container.</p><p>Many environment variables are made available, see below.</p><p>T9 will respond with the first line of stdout in IRC.</p><p>Any stderr output will be sent to a pastebin and linked in a log message (if configured)</p><p>The exit code will always be logged. |
+| `$echo` | Respond with the `function data` |
+| `$exec` | <p>Splits the `function data` into arguments (allowing for quoted strings) and execs them on a docker container. The first argument must be an executable installed on the container.</p><p>Many environment variables are made available, see below.</p><p>T9 will respond with the first line of stdout in IRC.</p><p>Any stderr output will be sent to a pastebin and linked in a log message (if configured)</p><p>The exit code will always be logged. |
 
-## `$exec` Environment Variables
+### Trigger patterns and `$exec` environment variables
+
+By default, a trigger will match a line if the line matches the entire trigger exactly, or if the line begins with the trigger followed by a space. For example, the trigger pattern `hello world` would match on all of the following lines:
+
+```
+hello world
+hello world good morning
+hello world foo
+hello world etc.
+```
+
+The text after the space following the trigger pattern would get set to the `T9_INPUT` environment variable for an `$exec` call. So for an actual example definition:
+
+```
+hello world <$exec> bash -c 'env >&2'
+```
+
+Then the following triggers would produce the following variables for the given lines:
+
+```
+hello world
+T9_INPUT=""
+
+hello world good morning
+T9_INPUT="good morning"
+
+hello world foo
+T9_INPUT="foo"
+
+hello world etc.
+T9_INPUT="etc."
+```
+
+There are a few special characters that are recognized at the start and end of the trigger to modify the behavior.
+
+If the trigger ends with `$` or `?`, then `T9_INPUT` will always be an empty string.
+
+* `$` will require the entire line match the trigger other than the `$`. For the trigger `hello world$`, only a message with the exact text `hello world` will match.
+* `?` is for creating factoid-style triggers; the trigger will only match if the entire line matches the trigger, including the `?`. For the trigger `hello world?` only a message with the exact text `hello world?` will match.
+
+If the trigger begins with `!`, then any configured user leader character will work in its place. Otherwise it does not alter the default trigger matching behavior. No other user leader or symbol will have this effect. For the trigger `!hello world`, the following lines would match (with the example configuration):
+
+```
+!hello world
+T9_INPUT=""
+
+.hello world
+T9_INPUT=""
+
+!hello world good morning
+T9_INPUT="good morning"
+
+;hello world foo
+T9_INPUT="foo"
+
+.hello world etc.
+T9_INPUT="etc."
+```
+
+### Regex trigger patterns
+
+If the trigger pattern is surrounded by slashes (`/trigger pattern/`) then the text between the slashes is used as a regular expression to match against the line. This need not be anchored and can match anywhere in the incoming line text.
+
+`T9_INPUT` will be set to the entire text of the message that triggered the function in this case. The `T9_MATCH_` environment variables are much more useful here. There will be a variable defined for each parenthesized match group that you use in the trigger regex, including any named groups.
+
+For example, the trigger `/hello ([^ ]+)/` would match on all of the following lines and produce the variables below the match:
+
+```
+hello world
+T9_INPUT="hello world"
+T9_MATCH_0="hello world"
+T9_MATCH_1="world"
+
+and then she said hello to anna
+T9_INPUT="and then she said hello to anna"
+T9_MATCH_0="hello to"
+T9_MATCH_1="to"
+
+oh hello there
+T9_INPUT="oh hello there"
+T9_MATCH_0="hello there"
+T9_MATCH_1="there"
+```
+
+An arbitrary number of parenthesized subpatterns are supported. They will all be given environment variables corresponding to the count of the opening parenthesis. `(a(b(c(d))))` would have `1=abcd` `2=bcd` `3=cd` `4=d`. Named patterns are supported as well and `T9_MATCH_$name` variables will be defined.
+
+## `$exec` Environment Variable Reference
 
 The following environment variables are made available to `$exec` calls.
 
+#### Input variables
+
+These contain some or all of the text from the triggering line and can change based on what type of trigger pattern was used.
+
 | Variable | Description |
 | --- | --- |
-| `T9_INPUT` | For functions defined without `$` or `?` suffixes, **any text following the function name on the triggering line**. For functions defined as a regular expression, this will contain the entire triggering line text. |
+| `T9_INPUT` | The user input to the function from the triggering line, see above. |
 | `T9_MATCH_$i` | If the function is defined to be triggered by a regular expression, then one variable will be set for each match group, with `T9_MATCH_0` containing the entire match, and `T9_MATCH_1..T9_MATCH_$n` for each match group, including any named groups. |
 | `T9_MATCH_$name` | If the function is defined to be triggered by a regular expression, then one variable will be set for each *named* match group, defined in the expression as: `(?P<a_name>subpattern.+)` |
-| &lt;secrets&gt; | One variable will be set corresponding to each secret that you have defined (See below). |
+
+#### Message info
+
+These provide IRC metadata about the message that triggered the function.
+
+| Variable | Description |
+| --- | --- |
 | `T9_NICK` | The nickname of the user that triggered the function. |
 | `T9_CHANNEL` | The channel where the line was sent that triggered the function. |
 | `T9_USER` | The username of the user that triggered the function. |
 | `T9_VHOST` | The virtual host part of the triggering users' protocol handle. |
-| `T9_FUNC` | The name of the function that was triggered. |
-| `T9_STACK_$i_FUNC` | For `$i = 1`, the name of the function that called this one. There will be no stack variables when using `$exec` as a command. |
-| `T9_STACK_$i_DATA` | For `$i = 1`, the `function data` for the function that called this one |
+
+#### Protocol-level message info
+
+These lesser-used variables provide IRC protocol-level information
+
+| Variable | Description |
+| --- | --- |
 | `T9_PROTO_LINE` | The complete IRC protocol line, unparsed, that triggered the function. |
 | `T9_PROTO_COMMAND` | The IRC protocol command, in theory will always be `PRIVMSG`. |
 | `T9_PROTO_ARGS` | Space-delimited list of IRC protocol arguments. In theory this will always correspond to the triggering channel. |
-|  | *If a `user_db` is configured:* |
+
+#### T9 State
+
+These provide information about the state of T9 and the context in which the function is executing.
+
+| Variable | Description |
+| --- | --- |
+| &lt;secrets&gt; | One variable will be set corresponding to each secret that you have defined (See below). |
+| `T9_FUNC` | The running function's trigger string. |
+| `T9_STACK_$i_FUNC` | For `$i = 1`, the name of the function that called this one. There will be no stack variables when using `$exec` as a command. |
+| `T9_STACK_$i_DATA` | For `$i = 1`, the `function data` for the function that called this one |
+
+#### User Database variables
+
+These relay connection information to the user database from the config into functions.
+
+| Variable | Description |
+| --- | --- |
 | `T9_DB_DSN` | Complete postgres DSN string for `user_db` |
 | `T9_DB_USER` | User db username |
 | `T9_DB_HOST` | User db hostname |
