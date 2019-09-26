@@ -1,5 +1,3 @@
-# Secrets Manager
-
 Since it is common practice for T9 to post user code on pastebins that may or may not be authenticated, it is strongly recommended to keep API keys, credentials, and operational configuration in the T9 Secrets Manager.
 
 > _The Secrets Manager requires that a database be configured. See the example config for more info._
