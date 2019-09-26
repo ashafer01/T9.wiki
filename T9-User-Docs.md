@@ -243,7 +243,7 @@ If you want to use an API key or another secret value or credential in your func
 
 All of your defined secrets will be passed into all functions that you have defined as environment variables. The variable name will match exactly the name you specify, no prefix or other alteration.
 
-Check the [Secrets Manager doc](../Secrets-Manager) for more info!
+Check the [Secrets Manager doc](Secrets-Manager) for more info!
 
 ## Other Commands
 
