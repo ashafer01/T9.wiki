@@ -243,13 +243,7 @@ If you want to use an API key or another secret value or credential in your func
 
 All of your defined secrets will be passed into all functions that you have defined as environment variables. The variable name will match exactly the name you specify, no prefix or other alteration.
 
-| Command | Description |
-| --- | --- |
-| `$secret set <ENV_VAR> <value>` | <p>*Only available in private message*</p><p>Define or update a secret.</p> |
-| `$secret [delete/del/rm] <ENV_VAR>` | <p>*Only available in private message*</p><p>Delete a secret value. This cannot be undone.</p> |
-| `$secret [list/ls]` | <p>*Only available in private message*</p><p>List the environment variable names you have defined as secrets. |
-| `$ro <relative path>` | <p>*Only available in playground channels*</p><p>Make a file in the secure/ directory read-only. Only you will be able to make it read-write again. This helps ensure an attacker cannot hijack files referenced in functions that you define in order to gain access to your secrets.</p><p>Outputs the md5sum of the file after it is locked. You should compare this with the md5sum of your local copy to ensure the file was not tampered with before you locked it.</p><p>Note that you will not be able to write to the file by any means. The file will still be readable by anyone.</p> |
-| `$rw <relative path>` | <p>*Only available in playground channels*</p><p>Make a file writable again after using `$ro`.</p><p>This will release your control of the file. Anyone will have the ability to use `$ro` on it again.</p> |
+Check the [Secrets Manager doc](../Secrets-Manager) for more info!
 
 ## Other Commands
 
