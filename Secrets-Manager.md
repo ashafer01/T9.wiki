@@ -41,6 +41,6 @@ The full-paranoia workflow to define a function that uses secrets and executes a
 4. Create the secret by sending a private message to T9: `$secret set my_api_key abcde4353435`
 5. Copy the file to `/home/user/secure` by some means such as DCC (assuming example configuration)
 6. Run the readonly command in IRC: `$ro secure/my_func.py`. This will output the md5sum of the file after it is locked. Ensure this matches the md5sum you obtained in step 3. If it does not, someone has tampered with the file between when you copied it and when you ran the readonly command (or perhaps there was an error during copying).
-7. Finally, define a trigger for the function in IRC: `T9: !myfunc <$exec> python3 my_func.py`
+7. Finally, define a trigger for the function in IRC: `T9: !myfunc <$exec> python3 secure/my_func.py`
 
 Its very important that defining the trigger is the final step.
