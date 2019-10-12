@@ -77,12 +77,12 @@ T9_INPUT="etc."
 
 There are a few special characters that are recognized at the start and end of the trigger to modify the behavior.
 
-If the trigger ends with `$` or `?`, then `T9_INPUT` will always be an empty string.
+If the trigger **ends with** `$` or `?`, then `T9_INPUT` will always be an empty string.
 
 * `$` will require the entire line match the trigger other than the `$`. For the trigger `hello world$`, only a message with the exact text `hello world` will match.
 * `?` is for creating factoid-style triggers; the trigger will only match if the entire line matches the trigger, including the `?`. For the trigger `hello world?` only a message with the exact text `hello world?` will match.
 
-If the trigger begins with `!`, then any configured user leader character will work in its place. Otherwise it does not alter the default trigger matching behavior and can be combined with `$` or `?` at the end. No other user leader or symbol will have this effect. For the trigger `!hello world`, the following lines would match (with the example configuration):
+If the trigger **begins with** `!`, then any configured user leader character will work in its place. Otherwise it does not alter the default trigger matching behavior and can be combined with `$` or `?` at the end. No other user leader or symbol will have this effect. For the trigger `!hello world`, the following lines would match (with the example configuration):
 
 ```
 !hello world
