@@ -77,10 +77,14 @@ T9_INPUT="etc."
 
 There are a few special characters that are recognized at the start and end of the trigger to modify the behavior.
 
+### Trigger Suffixes
+
 If the trigger **ends with** `$` or `?`, then `T9_INPUT` will always be an empty string.
 
 * `$` will require the entire line match the trigger other than the `$`. For the trigger `hello world$`, only a message with the exact text `hello world` will match.
 * `?` is for creating factoid-style triggers; the trigger will only match if the entire line matches the trigger, including the `?`. For the trigger `hello world?` only a message with the exact text `hello world?` will match.
+
+### Trigger Prefixes
 
 If the trigger **begins with** `!`, then any configured user leader character will work in its place. Otherwise it does not alter the default trigger matching behavior and can be combined with `$` or `?` at the end. No other user leader or symbol will have this effect. For the trigger `!hello world`, the following lines would match (with the example configuration):
 
@@ -101,7 +105,7 @@ T9_INPUT="foo"
 T9_INPUT="etc."
 ```
 
-### Regex trigger patterns
+### Regex Trigger
 
 If the trigger pattern is surrounded by slashes (`/trigger pattern/`) then the text between the slashes is used as a regular expression to match against the line. This need not be anchored and can match anywhere in the incoming line text.
 
@@ -253,6 +257,6 @@ Check the [Secrets Manager doc](Secrets-Manager) for more info!
 | `$rm function name` | <p>*Available in all channels*</p><p>Delete the named function, must include original `!/$/?`</p> |
 | `$exec [-t timelimit] args...` | <p>*Only available in playground channels*</p><p>Exec without defining a function. If you have secrets defined they will be passed in, message info variables will be about the line containing your command, and `T9_INPUT` will be empty.</p><p>The run time limit for the exec may optionally be increased within configured bounds, for e.g. a 5 minute time limit, `$exec -t 5m ls /worlds-largest-direcrory`.</p> |
 | `$echo some string` | <p>*Only available in playground channels*</p><p>Echo the string back.</p> |
-| `$apt-get` | <p>*Only available in playground channels*</p><p>Run apt-get on the container. The -y flag is always passed.</p> |
+| `$apk` | <p>*Only available in playground channels*</p><p>Run `apk` on the exec container (Alpine package manager).</p> |
 | `$inspect function name` | <p>*Only available in playground channels*</p><p>Output the definition of the named function, must include original `!/$/?`</p> |
-| `$restart` | <p>*Only available in playground channels*</p><p>Restart the docker container.</p> |
+| `$restart` | <p>*Only available in playground channels*</p><p>Restart the exec container.</p> |
