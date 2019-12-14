@@ -39,7 +39,7 @@ T9 provides the following primitive built-in functions which can be used as pare
 
 | Primitive | Description                      |
 | --------- | -------------------------------- |
-| `$echo` | Respond with the `function data` |
+| `$echo` | Respond with the `function data` after formatting (see below). |
 | `$exec` | <p>Splits the `function data` into arguments (allowing for quoted strings) and execs them on a docker container. The first argument must be an executable installed on the container.</p><p>Many environment variables are made available, see below.</p><p>T9 will respond with the first line of stdout in IRC.</p><p>Any stderr output will be sent to a pastebin and linked in a log message (if configured)</p><p>The exit code will always be logged. |
 
 ### Trigger patterns and `$exec` environment variables
@@ -145,6 +145,8 @@ These contain some or all of the text from the triggering line and can change ba
 | `T9_INPUT` | The user input to the function from the triggering line, see above. |
 | `T9_MATCH_$i` | If the function is defined to be triggered by a regular expression, then one variable will be set for each match group, with `T9_MATCH_0` containing the entire match, and `T9_MATCH_1..T9_MATCH_$n` for each match group, including any named groups. |
 | `T9_MATCH_$name` | If the function is defined to be triggered by a regular expression, then one variable will be set for each *named* match group, defined in the expression as: `(?P<a_name>subpattern.+)` |
+| `T9_MATCH_CAPTURE_$i_$j` | If capture group `$i` was repeating, (e.g. `foo(bar)+`) then a variable with `$j` will be set for each instance of the capture |
+| `T9_MATCH_CAPTURE_$name_$j` | Equivalent of the above for repeating named capture groups |
 
 #### Message info
 
@@ -189,15 +191,32 @@ These relay connection information to the user database from the config into fun
 | `T9_DB_HOST` | User db hostname |
 | `T9_DB_PORT` | User db port |
 
+## `$echo` Format Key References
+
+As of version 0.3.0, `$echo` uses a modified Python string formatted to expose some of the same information that is available in an `$exec` call. This is intentionally a pared-down subset of `$exec` functionality.
+
+The format keys in the table below should be put inside `{}` in your `$echo` function data. Additionally you may put a default value after an `=` sign which will get used if the field is empty. Finally, the full Python [string format specification](https://docs.python.org/3/library/string.html#format-specification-mini-language) is exposed. Put this after a `:` following the field name and optional default value. (The `!r`/`!s` flags are silently ignored)
+
+| Key | Description |
+| --- | --- |
+| `input` | The user input to the function, equivalent to `T9_INPUT` in `$exec` |
+| `match.$i` | Equivalent to `T9_MATCH_$i` -- capture groups in a regex trigger pattern |
+| `match.$name` | Equivalent to `T9_MATCH_$name` -- named capture groups in a regex trigger pattern |
+| `nick` | The nickname of the user that triggered the function |
+| `channel` | The channel where the function was triggered |
+| `stack.$i` | Equivalent to `T9_STACK_$i_DATA` |
+
 ## Large Functions
 
 Many functions will be too large to fit their entire definition into one IRC message, so T9 will put any files sent in over DCC into /home/user on the Docker container. You can then use these files as needed.
 
 File size may be constrained by configuration and defaults to 10MB.
 
-## Stacking Functions
+## Aliases and Stacking
 
-Most functions are defined using `<$exec>` or `<$echo>` primitives, however its possible to put any function inside `<` and `>` when defining your function. If the parent function was not written with stack-awareness, then this will only make an alias, and any function data you defined with your function will be ignored.
+Most functions are defined using `<$exec>` or `<$echo>` primitives, however its possible to put any function inside `<` and `>` when defining your function.
+
+You can make an *alias* for any function by putting a trigger inside `<` and `>`. This can be any valid trigger for a function and doesn't need to match the definition exactly. You can also *pass in new function input* within `<` and `>` which will cause any user input to be overridden and thrown away as the stack is processed. Any function data that you include after the closing `>` will be ignored by default. Function definitions must know how to make use of that.
 
 Functions can be made stack-aware by making use of the `T9_STACK_$i_FUNC` and `T9_STACK_$i_DATA` environment variables in an $exec function.
 
@@ -216,7 +235,7 @@ T9 would respond with a pastebin link containing the `env` output on stderr. The
 # this always represents the running $exec function
 T9_FUNC=!env
 
-# this always comes from the triggering line regardless of stack position
+# this comes from the triggering line regardless of stack position
 T9_INPUT=~~~input~~~
 
 # this shows us the function stack that got us here
@@ -254,9 +273,9 @@ Check the [Secrets Manager doc](Secrets-Manager) for more info!
 | Command | Description |
 | --- | ---
 | `$help` | <p>*Available in all channels*</p><p>Output the configured help text, usually a docs link.</p> |
-| `$rm function name` | <p>*Available in all channels*</p><p>Delete the named function, must include original `!/$/?`</p> |
+| `$rm <trigger>` | <p>*Available in all channels*</p><p>Delete the function that matches the trigger</p> |
 | `$exec [-t timelimit] args...` | <p>*Only available in playground channels*</p><p>Exec without defining a function. If you have secrets defined they will be passed in, message info variables will be about the line containing your command, and `T9_INPUT` will be empty.</p><p>The run time limit for the exec may optionally be increased within configured bounds, for e.g. a 5 minute time limit, `$exec -t 5m ls /worlds-largest-direcrory`.</p> |
 | `$echo some string` | <p>*Only available in playground channels*</p><p>Echo the string back.</p> |
 | `$apk` | <p>*Only available in playground channels*</p><p>Run `apk` on the exec container (Alpine package manager).</p> |
-| `$inspect function name` | <p>*Only available in playground channels*</p><p>Output the definition of the named function, must include original `!/$/?`</p> |
+| `$inspect <trigger>` | <p>*Only available in playground channels*</p><p>Output the definition of the function matching the trigger.`</p> |
 | `$restart` | <p>*Only available in playground channels*</p><p>Restart the exec container.</p> |
