@@ -15,6 +15,7 @@ Documentation of major additions and changes. Not intended to include all bug fi
 
 * Adds exec server and removes explicit dependency on Docker
 * Add `docker-compose` orchestrations
+* Switch to Alpine base image and replace `$apt-get` with `$apk`.
 
 ## 0.1.0
 
