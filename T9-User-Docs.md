@@ -191,7 +191,7 @@ These relay connection information to the user database from the config into fun
 | `T9_DB_HOST` | User db hostname |
 | `T9_DB_PORT` | User db port |
 
-## `$echo` Format Key References
+## `$echo` Format Key Reference
 
 As of version 0.3.0, `$echo` uses a modified Python string formatter to expose some of the same information that is available in an `$exec` call. This is intentionally a pared-down subset of `$exec` functionality.
 
