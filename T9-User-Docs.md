@@ -193,7 +193,7 @@ These relay connection information to the user database from the config into fun
 
 ## `$echo` Format Key References
 
-As of version 0.3.0, `$echo` uses a modified Python string formatted to expose some of the same information that is available in an `$exec` call. This is intentionally a pared-down subset of `$exec` functionality.
+As of version 0.3.0, `$echo` uses a modified Python string formatter to expose some of the same information that is available in an `$exec` call. This is intentionally a pared-down subset of `$exec` functionality.
 
 The format keys in the table below should be put inside `{}` in your `$echo` function data. Additionally you may put a default value after an `=` sign which will get used if the field is empty. Finally, the full Python [string format specification](https://docs.python.org/3/library/string.html#format-specification-mini-language) is exposed. Put this after a `:` following the field name and optional default value. (The `!r`/`!s` flags are silently ignored)
 
@@ -205,6 +205,16 @@ The format keys in the table below should be put inside `{}` in your `$echo` fun
 | `nick` | The nickname of the user that triggered the function |
 | `channel` | The channel where the function was triggered |
 | `stack.$i` | Equivalent to `T9_STACK_$i_DATA` |
+
+Example:
+
+```
+user: !testing <$echo> Hello, {nick}! {input=Good day.}
+user: !testing
+  T9: Hello, user! Good day.
+user: !testing is this thing on?
+  T9: Hello, user! is this thing on?
+```
 
 ## Large Functions
 
