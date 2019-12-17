@@ -202,8 +202,8 @@ The format keys in the table below should be put inside `{}` in your `$echo` fun
 | `input` | The user input to the function, equivalent to `T9_INPUT` in `$exec` |
 | `match.$i` | Equivalent to `T9_MATCH_$i` -- capture groups in a regex trigger pattern |
 | `match.$name` | Equivalent to `T9_MATCH_$name` -- named capture groups in a regex trigger pattern |
-| `nick` | The nickname of the user that triggered the function |
-| `channel` | The channel where the function was triggered |
+| `nick` | The nickname of the user that triggered the function, equivalent to `T9_NICK` |
+| `channel` | The channel where the function was triggered, equivalent to `T9_CHANNEL` |
 | `stack.$i` | Equivalent to `T9_STACK_$i_DATA` |
 
 Example:
